@@ -32,3 +32,14 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Gradle ###
+.gradle/
+build/
+
+### H2 Database ###
+*.mv.db
+*.trace.db
+
+### Vaadin generated frontend ###
+src/main/frontend/generated/
