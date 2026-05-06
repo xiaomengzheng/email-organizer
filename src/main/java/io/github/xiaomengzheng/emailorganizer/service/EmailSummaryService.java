@@ -2,6 +2,7 @@ package io.github.xiaomengzheng.emailorganizer.service;
 
 import io.github.xiaomengzheng.emailorganizer.entity.EmailCategory;
 import io.github.xiaomengzheng.emailorganizer.entity.EmailRecord;
+import io.github.xiaomengzheng.emailorganizer.entity.EmailRecordId;
 import io.github.xiaomengzheng.emailorganizer.repository.EmailRecordRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +26,7 @@ public class EmailSummaryService {
         // this clears stale deleted records to keep the DB tidy.
         emailRecordRepository.findAll().stream()
                 .filter(EmailRecord::isDeleted)
-                .map(EmailRecord::getGmailId)
+                .map(e -> new EmailRecordId(e.getGmailId(), e.getUserEmail()))
                 .forEach(emailRecordRepository::deleteById);
     }
 

@@ -51,6 +51,10 @@ dependencies {
     testImplementation 'org.springframework.security:spring-security-test'
 }
 
+tasks.withType(Test) {
+    useJUnitPlatform()
+}
+
 tasks.withType(JavaCompile) {
     options.encoding = 'UTF-8'
     options.release = 21

@@ -11,7 +11,8 @@ import io.github.xiaomengzheng.emailorganizer.repository.EmailRecordRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
-import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
+import org.springframework.security.oauth2.client.OAuth2AuthorizeRequest;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.stereotype.Service;
 
@@ -30,7 +31,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class GmailService {
 
-    private final OAuth2AuthorizedClientService authorizedClientService;
+    private final OAuth2AuthorizedClientManager authorizedClientManager;
     private final EmailCategorizationService categorizationService;
     private final EmailRecordRepository emailRecordRepository;
 
@@ -50,8 +51,9 @@ public class GmailService {
 
             List<EmailRecord> results = new ArrayList<>();
             for (Message ref : response.getMessages()) {
-                if (emailRecordRepository.existsById(ref.getId())) {
-                    emailRecordRepository.findById(ref.getId()).ifPresent(results::add);
+                if (emailRecordRepository.existsByGmailIdAndUserEmail(ref.getId(), userEmail)) {
+                    emailRecordRepository.findByGmailIdAndUserEmail(ref.getId(), userEmail)
+                            .ifPresent(results::add);
                     continue;
                 }
                 try {
@@ -81,10 +83,11 @@ public class GmailService {
     }
 
     public void trashEmail(String gmailId, OAuth2AuthenticationToken auth) {
+        String userEmail = auth.getPrincipal().getAttribute("email");
         try {
             Gmail gmail = buildGmailClient(getAccessToken(auth));
             gmail.users().messages().trash("me", gmailId).execute();
-            emailRecordRepository.findById(gmailId).ifPresent(r -> {
+            emailRecordRepository.findByGmailIdAndUserEmail(gmailId, userEmail).ifPresent(r -> {
                 r.setDeleted(true);
                 emailRecordRepository.save(r);
             });
@@ -98,8 +101,14 @@ public class GmailService {
     }
 
     private String getAccessToken(OAuth2AuthenticationToken auth) {
-        OAuth2AuthorizedClient client = authorizedClientService.loadAuthorizedClient(
-                auth.getAuthorizedClientRegistrationId(), auth.getName());
+        OAuth2AuthorizeRequest request = OAuth2AuthorizeRequest
+                .withClientRegistrationId(auth.getAuthorizedClientRegistrationId())
+                .principal(auth)
+                .build();
+        OAuth2AuthorizedClient client = authorizedClientManager.authorize(request);
+        if (client == null || client.getAccessToken() == null) {
+            throw new IllegalStateException("Could not acquire OAuth2 access token");
+        }
         return client.getAccessToken().getTokenValue();
     }
 

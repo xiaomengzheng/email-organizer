@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "email_records")
+@IdClass(EmailRecordId.class)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -15,6 +16,9 @@ public class EmailRecord {
 
     @Id
     private String gmailId;
+
+    @Id
+    private String userEmail;
 
     @Column(length = 500)
     private String subject;
@@ -31,5 +35,4 @@ public class EmailRecord {
     private EmailCategory category;
 
     private boolean deleted;
-    private String userEmail;
 }
