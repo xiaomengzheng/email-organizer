@@ -6,8 +6,6 @@ import io.github.xiaomengzheng.emailorganizer.repository.EmailRecordRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
-import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,9 +15,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class EmailSummaryService {
 
-    private final GmailService gmailService;
     private final EmailRecordRepository emailRecordRepository;
-    private final OAuth2AuthorizedClientService authorizedClientService;
 
     // Runs daily at 7:00 AM
     @Scheduled(cron = "0 0 7 * * *")

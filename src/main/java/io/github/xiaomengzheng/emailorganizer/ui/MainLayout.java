@@ -62,13 +62,10 @@ public class MainLayout extends AppLayout {
     private HorizontalLayout buildUserWidget() {
         var auth = SecurityContextHolder.getContext().getAuthentication();
         String name = "User";
-        String email = "";
         if (auth instanceof OAuth2AuthenticationToken token) {
             OAuth2User user = token.getPrincipal();
             name = user.getAttribute("name");
             if (name == null) name = "User";
-            email = user.getAttribute("email");
-            if (email == null) email = "";
         }
 
         Avatar avatar = new Avatar(name);
