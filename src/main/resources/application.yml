@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: emailorganizer
+  datasource:
+    url: jdbc:h2:file:./emaildb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope: openid,profile,email,https://www.googleapis.com/auth/gmail.modify
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+
+vaadin:
+  launch-browser: true

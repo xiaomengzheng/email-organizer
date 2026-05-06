@@ -34,6 +34,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'com.vaadin:vaadin-spring-boot-starter'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    
     // Google Gmail API
     implementation 'com.google.api-client:google-api-client:2.7.0'
     implementation 'com.google.apis:google-api-services-gmail:v1-rev20220404-2.0.0'
